@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: melt-your-limits-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: uv sync --frozen --no-dev --python 3.12
+    startCommand: .venv/bin/alembic upgrade head && .venv/bin/uvicorn app.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: UV_VERSION
+        value: "0.11.8"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false

@@ -1,0 +1,61 @@
+export const vertex = `
+uniform float p,heat;
+uniform vec2 hit;
+varying vec3 v,n,local;
+varying vec2 st;
+float wobble(vec3 a){return sin(a.x*5.+sin(a.y*9.))*cos(a.z*7.-a.y*4.)+.4*sin(dot(a,vec3(16.,7.,12.)));}
+void main(){
+ st=uv; local=position;
+ vec3 a=position;
+ vec3 sphere=normalize(a);
+ float r=wobble(a);
+ float d=length((modelViewMatrix*vec4(a,1.)).xy-hit);
+ float pit=exp(-d*d*5.)*heat;
+ float roundness=smoothstep(0.,.87,p);
+ vec3 shape=mix(a,sphere,.84*roundness);
+ shape*=1.+(.006+.068*p)*r-.21*pit;
+ shape.y-=(.07+.16*a.y)*p*(1.+r);
+ shape.xz*=1.-.29*p*a.y;
+ shape*=vec3(pow(1.-p,.41),pow(1.-p,.92),pow(1.-p,.41));
+ vec4 eye=modelViewMatrix*vec4(shape,1.);
+ n=normalMatrix*normalize(mix(normal,sphere,roundness));
+ v=eye.xyz;
+ gl_Position=projectionMatrix*eye;
+}`;
+export const fragment = `
+uniform sampler2D crystal,sky;
+uniform float p,heat,warm,seconds;
+uniform vec2 hit;
+varying vec3 v,n,local;
+varying vec2 st;
+void main(){
+ vec3 V=normalize(-v);
+ vec3 N=normalize(mix(normalize(n),normalize(cross(dFdx(v),dFdy(v))),.46));
+ vec3 a=abs(local);
+ float edge=1.-min(max(a.x,a.y),min(max(a.y,a.z),max(a.x,a.z)));
+ vec2 u=st*.91+.045;
+ float bump=texture2D(crystal,u*.49+.1).r;
+ N=normalize(N+.052*(texture2D(crystal,st*.64).rgb-.45)+.09*vec3(sin(local.y*14.),cos(local.z*19.),sin(local.x*16.)));
+ vec3 ray=refract(-V,N,.763);
+ vec3 R=reflect(-V,N);
+ float F=.018+.982*pow(clamp(1.-dot(N,V),0.,1.),4.);
+ vec3 A=texture2D(crystal,u+.024*N.xy).rgb;
+ vec3 B=texture2D(crystal,fract(u.yx*.74+ray.xy*.34+.09*bump)).rgb;
+ vec3 env=texture2D(sky,clamp(.5+ray.xy*.72+vec2(.24,-.15),.01,.99)).rgb;
+ float band=exp(-abs(edge-.068-.034*sin(local.y*10.)-.035*bump)*68.);
+ float frost=exp(-abs(edge)*12.);
+ float shine=pow(max(0.,dot(R,normalize(vec3(.5,.85,-.3)))),14.);
+ float strip=smoothstep(.83,.99,abs(R.x+.12*bump));
+ vec3 light=vec3(.64,.88,1.);
+ vec2 cell=st*19.;
+ float seed=fract(sin(dot(floor(cell),vec2(12.41,83.71)))*4312.);
+ vec2 drop=fract(cell)-vec2(.28+.44*seed,.48+.17*cos(seconds*1.3+seed*35.));
+ float bead=length(drop*vec2(1.,.82));
+ float dew=step(.69,seed)*(.6*exp(-abs(bead-.14)*55.)+.65*exp(-length(drop-vec2(.04,.06))*33.));
+ vec3 c=light*dew*(.33+p)+A*(.74+.37*N.y)+B*.36+env*.34;
+ c+=light*(.09*max(N.y,0.)+.48*band+.34*frost+.39*F+.55*shine+.14*strip);
+ c+=light*pow(max(0.,dot(N,normalize(vec3(.3,.79,.54)))),32.)*.8;
+ c+=vec3(.96,.48,.16)*heat*exp(-3.*dot(v.xy-hit,v.xy-hit));
+ c=mix(c,c.bgr*vec3(1.25,1.05,.65)+vec3(.12,.05,0.),warm);
+ gl_FragColor=vec4(c,.90+.1*frost);
+}`;
