@@ -37,3 +37,4 @@ Codex and Antigravity share this repository. Read README.md for setup, testing a
 
 - Use the repository root render.yaml for the API and the frontend project root for Vercel. The blueprint takes an existing PostgreSQL URL and exact frontend origins. It does not create a database. Local SQLite defaults remain available outside Render.
 - Verified the Vercel-style build with an example HTTPS API origin, the Render startup sequence with temporary PostgreSQL, allowed and denied CORS preflights, and six tests on each database engine. No cloud resources were provisioned.
+- Vercel builds without NEXT_PUBLIC_API_URL use guest mode. Account controls and requests require a configured origin. Local builds retain the localhost API default. Run `node --test deployment-test.mjs` from frontend after editing this behavior.

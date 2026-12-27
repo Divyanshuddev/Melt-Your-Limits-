@@ -3,7 +3,7 @@ const hosted = process.env.VERCEL === "1";
 const invalid =
   "Set NEXT_PUBLIC_API_URL to the HTTPS Render origin without /api.";
 
-if (hosted && !raw) throw new Error(invalid);
+let accountOrigin = hosted ? "" : "http://localhost:8000";
 if (raw) {
   if (!URL.canParse(raw)) throw new Error(invalid);
   const url = new URL(raw);
@@ -19,6 +19,10 @@ if (raw) {
         /^(localhost$|127\.|\[::1\])/.test(url.hostname)))
   )
     throw new Error(invalid);
+  accountOrigin = url.origin;
 }
 
-export default { devIndicators: false };
+export default {
+  devIndicators: false,
+  env: { NEXT_PUBLIC_ACCOUNT_ORIGIN: accountOrigin },
+};

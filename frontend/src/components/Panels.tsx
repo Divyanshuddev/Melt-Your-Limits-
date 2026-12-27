@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { get, useApp, set, environment, places, tr, modeName } from "../store";
 import { Duration } from "./experience/Experience";
 import { go, fullscreen } from "../store";
-import { api, clear, complete, loadGuest, sync } from "../lib/account";
+import { api, base, clear, complete, loadGuest, sync } from "../lib/account";
 import { musicFile } from "../hooks/system";
 import Share from "./Share";
 
@@ -137,7 +137,16 @@ function Journey() {
   return (
     <div className="panel">
       <h2>{tr("Your journey", "आपकी यात्रा")}</h2>
-      <Account />
+      {base ? (
+        <Account />
+      ) : (
+        <p>
+          {tr(
+            "Guest mode · Your journey stays in this browser.",
+            "अतिथि मोड · आपकी यात्रा इसी ब्राउज़र में रहती है।",
+          )}
+        </p>
+      )}
       <div className="stats">
         {[
           tr("Sessions", "सत्र"),

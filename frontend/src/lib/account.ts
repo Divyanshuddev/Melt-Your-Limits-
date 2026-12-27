@@ -1,8 +1,10 @@
 import { get, set, Action, Session, tr } from "../store";
-export const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
-  .trim()
-  .replace(/\/+$/, "");
+export const base = process.env.NEXT_PUBLIC_ACCOUNT_ORIGIN;
 export async function api(path: string, method = "GET", body?: unknown) {
+  if (!base)
+    throw new Error(
+      tr("Account sync is unavailable.", "खाता सिंक उपलब्ध नहीं है।"),
+    );
   const response = await fetch(base + "/api/" + path, {
     method,
     headers: {
